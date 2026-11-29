@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
@@ -15,12 +14,29 @@ namespace DynamicStringDistributorGen.Core;
 /// 返回的每个 <see cref="ExtractedEntry"/> 只描述「这个插件自己声明的值」。
 /// 上古卷轴的记录覆盖（override）是**按子记录**合并的：后加载的插件若只改了
 /// DATA 而不带 FULL 子记录，游戏里显示的仍然是前面插件的名字。
-/// 所以这里对「没值」一律返回 null，由上层的 <see cref="LoadOrderMerger"/> 保留旧值，
+/// 所以这里对「没值」一律跳过，由上层的 <see cref="LoadOrderMerger"/> 保留旧值，
 /// 而不是把旧值抹成空。
 /// </para>
+///
+/// <para>
+/// 用实例而非静态类：<c>_enabled</c> 是用户勾选的 type 集合，
+/// 这样 <see cref="Full"/> 的 60 多处调用点一个都不用改签名，
+/// 而被关掉的 type 连字符串都不去查 —— 只勾「名称」时能省掉大量 strings 解析。
+/// </para>
 /// </summary>
-public static class DsdExtractor
+public sealed class DsdExtractor
 {
+    private readonly IReadOnlySet<string>? _enabled;
+
+    /// <param name="enabledTypes">
+    /// 用户勾选的 type 集合；null 或空集合之外的情形都按「全开」处理。
+    /// 传 null 表示产出全部 67 项。
+    /// </param>
+    public DsdExtractor(IReadOnlySet<string>? enabledTypes = null)
+    {
+        _enabled = enabledTypes;
+    }
+
     /// <summary>一条抽出来的文本及其在 DSD 侧的坐标。</summary>
     /// <param name="FormKey">记录标识，其 <see cref="FormKey.ModKey"/> 必须是该记录的**起源**插件。</param>
     /// <param name="Type">DSD 的 <c>type</c>，保证属于 <see cref="DsdTypes"/> 白名单。</param>
@@ -41,7 +57,7 @@ public static class DsdExtractor
     /// </summary>
     /// <param name="mod">必须是**单个插件的 overlay**，不能是合并后的 LoadOrder。</param>
     /// <param name="cancellationToken">Synthesis 提供的取消令牌。</param>
-    public static IEnumerable<ExtractedEntry> Extract(
+    public IEnumerable<ExtractedEntry> Extract(
         ISkyrimModGetter mod,
         CancellationToken cancellationToken = default)
     {
@@ -50,13 +66,13 @@ public static class DsdExtractor
             cancellationToken.ThrowIfCancellationRequested();
 
             // switch 是「首次匹配」语义。Skyrim 的记录类型互不重叠，
-            // 所以一条记录只会命中一个分支，但 TalkingActivator 之类在 C# 类型上
-            // 可能与别的接口有层次关系，故 FATCT/TACT 放在前面显式优先。
+            // 所以一条记录只会命中一个分支。但 TalkingActivator 在 C# 类型上
+            // 与 Activator 有层次关系，故 TACT 放在前面显式优先。
             switch (record)
             {
                 case ITalkingActivatorGetter x:
                     // TACT 在游戏里也是 TESFullName，但 DSD 的白名单里
-                    // 只有 TACT FULL，没有 ACTI FULL 的复用，所以单独成支。
+                    // 只有 TACT FULL，不复用 ACTI FULL，所以单独成支。
                     foreach (var e in Full("TACT FULL", x.Name, record)) yield return e;
                     break;
 
@@ -309,7 +325,7 @@ public static class DsdExtractor
     /// </item>
     /// </list>
     /// </summary>
-    private static IEnumerable<ExtractedEntry> ExtractPerkEffects(IPerkGetter perk, IMajorRecordGetter record)
+    private IEnumerable<ExtractedEntry> ExtractPerkEffects(IPerkGetter perk, IMajorRecordGetter record)
     {
         // 先按列表顺序收集，最后倒着编号。
         var textEntries = new List<IPerkEntryPointSetTextGetter>();
@@ -332,6 +348,7 @@ public static class DsdExtractor
         }
 
         // 倒序：最后一条 Text 型 entry 的 DSD index 是 0。
+        // 即使 EPFD 被关掉也要照常数，保证 index 与 DSD 的遍历顺序一致。
         var dsdIndex = 0;
         for (var i = textEntries.Count - 1; i >= 0; i--)
         {
@@ -342,14 +359,14 @@ public static class DsdExtractor
     }
 
     /// <summary>
-    /// 单段文本的统一出口：查中英、过滤空值、组装 <see cref="ExtractedEntry"/>。
+    /// 单段文本的统一出口：查开关、查中英、过滤空值、组装 <see cref="ExtractedEntry"/>。
     /// </summary>
     /// <param name="type">DSD 的 type，必须先过白名单。</param>
     /// <param name="text">Mutagen 的字符串对象；null 或空字符串都会被跳过。</param>
     /// <param name="record">用于取 FormKey 与 EditorID 的记录。</param>
     /// <param name="index">DSD 的 index；不需要 index 的 type 传 null。</param>
     /// <param name="requireEditorId">GMST DATA 传 true：没有 EditorID 就没法定位设置项。</param>
-    private static IEnumerable<ExtractedEntry> Full(
+    private IEnumerable<ExtractedEntry> Full(
         string type,
         ITranslatedStringGetter? text,
         IMajorRecordGetter record,
@@ -358,6 +375,9 @@ public static class DsdExtractor
     {
         // 白名单守卫：宁可少产一条，也不能产出 DSD 会静默丢弃的垃圾配置。
         if (!DsdTypes.IsValid(type)) yield break;
+
+        // 用户在 GUI 里关掉了这个 type。
+        if (_enabled is not null && !_enabled.Contains(type)) yield break;
 
         if (text is null) yield break;
 

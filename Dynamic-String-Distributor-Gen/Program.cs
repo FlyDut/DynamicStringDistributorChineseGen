@@ -34,7 +34,21 @@ public static class Program
         var root = ResolveOutputRoot(state, settings);
         Console.WriteLine($"[DSD] 配置输出目录: {root}");
 
-        var merger = new LoadOrderMerger();
+        // 把 GUI 里 67 个勾选框折算成 type 集合。
+        var enabledTypes = settings.Types.EnabledTypes();
+        Console.WriteLine($"[DSD] 启用的文本类型: {enabledTypes.Count} / {DsdTypes.All.Count} 项");
+        if (enabledTypes.Count == 0)
+        {
+            Console.WriteLine("[DSD] 所有文本类型都被关掉了，没有可输出的内容。");
+            return;
+        }
+        if (enabledTypes.Count < DsdTypes.All.Count)
+        {
+            var disabled = DsdTypes.All.Except(enabledTypes).OrderBy(x => x).ToList();
+            Console.WriteLine($"[DSD] 已关闭: {string.Join(", ", disabled)}");
+        }
+
+        var merger = new LoadOrderMerger(enabledTypes);
         var stats = new LoadOrderMerger.Stats();
         var skipped = 0;
 

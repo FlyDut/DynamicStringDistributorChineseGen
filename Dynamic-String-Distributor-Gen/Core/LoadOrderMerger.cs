@@ -52,6 +52,16 @@ public sealed class LoadOrderMerger
 
     private readonly Dictionary<EntryKey, DsdEntry> _entries = new();
 
+    private readonly DsdExtractor _extractor;
+
+    /// <param name="enabledTypes">
+    /// 用户在 GUI 里勾选的 DSD type 集合；null 表示全部 67 项。
+    /// </param>
+    public LoadOrderMerger(IReadOnlySet<string>? enabledTypes = null)
+    {
+        _extractor = new DsdExtractor(enabledTypes);
+    }
+
     /// <summary>
     /// 处理一个插件：抽出条目并合进总表。
     /// </summary>
@@ -67,7 +77,7 @@ public sealed class LoadOrderMerger
     {
         var skippedHere = 0;
 
-        foreach (var extracted in DsdExtractor.Extract(mod, cancellationToken))
+        foreach (var extracted in _extractor.Extract(mod, cancellationToken))
         {
             var key = new EntryKey(extracted.FormKey, extracted.Type, extracted.Index);
 

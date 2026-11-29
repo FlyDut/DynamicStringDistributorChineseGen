@@ -41,9 +41,40 @@ DSD 可以在运行时替换游戏文本，但配置要手写 JSON，几十万�
 | 生成的文件名 | `AutoChinese.json` | DSD 在同一文件夹内按文件名 **Z→A** 处理、先处理的优先级更高，所以故意用 `A` 开头：你手写的 `Z_Manual.json` 会盖过自动生成的。 |
 | 带缩进输出 | 关 | 便于人工检查，文件会大不少。 |
 
+### 文本类型开关（67 项 checkbox）
+
+DSD 的白名单一共 67 种文本类型，设置里逐项都能勾。全部默认开启，等于「能翻的都翻」。
+
+分组是按 DSD 自己的 `TranslationType` 来的（`src/Manager.cpp:135-262`）：
+
+| 组 | 项数 | 内容 |
+|---|---|---|
+| 名称类（FULL） | 38 | 物品、法术、任务、NPC 等的名字 |
+| 说明类（DESC） | 11 | 武器/护甲/法术/书籍等的说明文字 |
+| 单项类型 | 12 | 对话话题名、载入画面、书籍正文、地图标记等 |
+| 需要 index | 6 | 对话台词、任务日志、任务目标、消息框按钮、天赋相关 |
+
+实际用途举例：
+
+- **嫌文件太大** → 关掉 `INFO NAM1`（对话台词，占 69%）和 `BOOK CNAM`（书籍正文）。
+  实测这两个关掉后条目从 85987 降到 41144，体积减半。
+- **只要物品和界面汉化** → 只留 FULL 组（38 项），关掉所有 DESC 和单项。
+- **想保留英文专有名词** → 单独关掉 `NPC_ FULL`、`CELL FULL`、`LCTN FULL`。
+
+被关掉的类型在提取阶段就跳过了 —— 连 strings 都不用去查，所以关得越多跑得越快。
+
 ## 实现上踩过的坑（改代码前请先读）
 
 这些都是在 DSD 源码和 Mutagen 源码里核实过的，不是猜的。
+
+### 67 项 type 与 67 个开关必须一一对应
+
+改 `DsdTypes.cs` 时**必须同步改 `DsdTypeToggles.cs`**，反之亦然。
+两边任何一边漏项都不会报错，只会在运行时悄悄少翻几类文本。
+
+`DsdTypeToggles.EnabledTypes()` 用一串 `Add("XXXX FULL", SomeFlag)` 做映射，
+这是唯一需要手写的地方 —— 因为 type 字符串里带空格和下划线（`NPC_ FULL`、`QUST NNAM`），
+没法用属性名自动转换。
 
 ### 取中文必须用 `TryLookup`
 
@@ -128,6 +159,7 @@ DSD 的哈希表用 `string_hash`（逐字符 `tolower`）+ `string::iequals`（
 Dynamic-String-Distributor-Gen/
 ├── Program.cs              Synthesis 入口 + 主流程
 ├── Settings.cs             GUI 设置项
+├── DsdTypeToggles.cs       67 个文本类型开关
 ├── SynthesisMeta.json      Synthesis 元数据
 └── Core/
     ├── DsdTypes.cs         67 项 type 白名单 + index/conditions 规则

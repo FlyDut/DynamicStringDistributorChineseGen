@@ -34,7 +34,7 @@ public sealed class DsdEntry
     [JsonPropertyName("form_id")]
     public string FormId { get; init; } = string.Empty;
 
-    /// <summary>见 <see cref="DsdTypes"/>：必须精确匹配 61 项白名单之一。</summary>
+    /// <summary>见 <see cref="DsdTypes"/>：必须精确匹配 67 项白名单之一。</summary>
     [JsonPropertyName("type")]
     public string Type { get; init; } = string.Empty;
 

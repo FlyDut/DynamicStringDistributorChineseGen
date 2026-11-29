@@ -36,7 +36,7 @@ public class Settings
     [SynthesisSettingName("跳过中英相同的条目")]
     [SynthesisTooltip(
         "中文和英文一模一样时，替换没有意义，不写进 JSON。\n" +
-        "能显著减小文件体积（实测约 4% 的条目属于这种）。默认开启。")]
+        "能显著减小文件体积（实测约 2.5% 的条目属于这种）。默认开启。")]
     public bool SkipIdenticalText { get; set; } = true;
 
     [SynthesisSettingName("生成的文件名")]
@@ -49,4 +49,10 @@ public class Settings
     [SynthesisSettingName("带缩进输出")]
     [SynthesisTooltip("便于人工检查，但文件会大不少。默认关闭。")]
     public bool Indented { get; set; }
+
+    [SynthesisSettingName("文本类型开关")]
+    [SynthesisTooltip(
+        "DSD 共支持 67 种文本类型，这里逐项控制是否生成。\n" +
+        "全部默认开启。只想翻名称就关掉 DESC 组；嫌文件太大可关掉 BOOK CNAM / INFO NAM1。")]
+    public DsdTypeToggles Types { get; set; } = new();
 }
