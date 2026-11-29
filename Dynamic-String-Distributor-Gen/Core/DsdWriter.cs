@@ -9,26 +9,15 @@ using Mutagen.Bethesda.Skyrim;
 
 namespace DynamicStringDistributorGen.Core;
 
-/// <summary>
-/// 把合并后的条目按 DSD 的目录约定落盘，并做一次产出自检。
-/// </summary>
+
 public static class DsdWriter
 {
-    /// <summary>写出的文件数、条目数与自检问题。</summary>
     public sealed record Result(
         int FileCount,
         int EntryCount,
         IReadOnlyList<string> Problems,
         string Root);
 
-    /// <summary>
-    /// 写出全部 JSON。
-    /// </summary>
-    /// <param name="merger">已合并好的条目。</param>
-    /// <param name="root">DSD 目录（即 <c>.../DynamicStringDistributor</c> 本身）。</param>
-    /// <param name="fileName">每个插件文件夹下的文件名。</param>
-    /// <param name="indented">是否缩进输出。</param>
-    /// <param name="cancellationToken">取消令牌。</param>
     public static Result Write(
         LoadOrderMerger merger,
         string root,
@@ -40,7 +29,6 @@ public static class DsdWriter
         {
             WriteIndented = indented,
             // 中文直接输出，不转义成 \uXXXX。
-            // DSD 用 glaze 解析，能吃 \u 转义，但文件会大三倍且人不可读。
             Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
             DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull,
         };

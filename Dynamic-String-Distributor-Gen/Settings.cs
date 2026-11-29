@@ -8,10 +8,10 @@ namespace DynamicStringDistributorGen;
 /// </summary>
 public class Settings
 {
-    [SynthesisSettingName("DSD 输出位置")]
+    [SynthesisSettingName("输出位置")]
     public string? OutputRoot { get; set; }
 
-    [SynthesisSettingName("只处理这些插件")]
+    [SynthesisSettingName("只处理这些ESP/ESM")]
     [SynthesisTooltip(
         "留空 = 处理整个加载列表。\n" +
         "填了就只处理这里列出的插件，多个用分号 ; 隔开，写完整文件名。\n" +
@@ -21,7 +21,7 @@ public class Settings
     [SynthesisSettingName("JSON 是否开启缩进")]
     public bool Indented { get; set; } = true;
 
-    [SynthesisSettingName("文本类型开关")]
+    [SynthesisSettingName("类型开关")]
     [SynthesisTooltip(
         "DSD 共支持 67 种文本类型，这里逐项控制是否生成。\n" +
         "全部默认开启。只想翻名称就关掉 DESC 组；嫌文件太大可关掉 BOOK CNAM / INFO NAM1。")]

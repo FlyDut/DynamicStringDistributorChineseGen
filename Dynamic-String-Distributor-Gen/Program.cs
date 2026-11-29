@@ -79,6 +79,13 @@ public static class Program
         }
 
         sw.Restart();
+        var result = DsdWriter.Write(merger, root, "Chinese.json", settings.Indented, state.Cancel);
+        if (result.Problems.Count > 0)
+        {
+            foreach (var p in result.Problems.Take(50))
+                Console.WriteLine($"       {p}");
+        }
+
     }
 
     private static string ResolveOutputRoot(IPatcherState<ISkyrimMod, ISkyrimModGetter> state, Settings settings)
