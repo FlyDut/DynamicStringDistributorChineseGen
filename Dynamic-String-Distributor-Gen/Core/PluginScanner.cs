@@ -31,8 +31,6 @@ public static class PluginScanner
             only = new HashSet<string>(settings.OnlyPlugins, StringComparer.OrdinalIgnoreCase);
         }
 
-        var exclude = new HashSet<string>(settings.ExcludePlugins, StringComparer.OrdinalIgnoreCase);
-
         foreach (var listing in loadOrder.ListedOrder)
         {
             if (!listing.Enabled) continue;
@@ -40,7 +38,6 @@ public static class PluginScanner
 
             var name = listing.ModKey.FileName.String;
 
-            if (exclude.Contains(name)) continue;
             if (only is not null && !only.Contains(name)) continue;
 
             yield return listing;

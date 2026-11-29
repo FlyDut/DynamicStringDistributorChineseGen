@@ -63,7 +63,7 @@ public static class Program
             var mod = listing.Mod;
             if (mod is null) continue;
 
-            if (settings.SkipNonLocalizedPlugins && !mod.UsingLocalization)
+            if (!mod.UsingLocalization)
             {
                 stats.SkippedNonLocalized.Add(name);
                 skipped++;
@@ -94,7 +94,7 @@ public static class Program
         }
 
         sw.Restart();
-        var result = DsdWriter.Write(merger, root, settings.FileName, settings.Indented, state.Cancel);
+        var result = DsdWriter.Write(merger, root, "Chinese.json", settings.Indented, state.Cancel);
         Console.WriteLine($"[DSD] 写出 {result.FileCount} 个文件、{result.EntryCount} 条，耗时 {sw.ElapsedMilliseconds} ms");
 
         Console.WriteLine("[DSD] 各插件条目数:");

@@ -1,8 +1,8 @@
 {
-  "Nickname": "DSD 自动汉化",
+  "Nickname": "DSD Chinese Gen",
   "Visibility": "Visible",
-  "OneLineDescription": "读取加载列表里每个插件的中英双语文本，生成 Dynamic String Distributor 运行时替换用的 JSON。",
-  "LongDescription": "遍历加载列表，对每个使用了本地化（TES4 头 0x80 标志）的插件，把每一条记录里的文本同时取出英文与中文，然后按 DSD 的 67 项 type 白名单输出成 JSON，写到 SKSE/Plugins/DynamicStringDistributor/<插件名>/AutoChinese.json。补丁 esp 本身是空的，它只用来承载这次运行。",
+  "OneLineDescription": "",
+  "LongDescription": "",
   "PreferredAutoVersioning": "Default",
   "RequiredMods": [],
   "TargetedReleases": [

@@ -81,8 +81,7 @@ public sealed class LoadOrderMerger
         {
             var key = new EntryKey(extracted.FormKey, extracted.Type, extracted.Index);
 
-            if (settings.SkipIdenticalText
-                && extracted.English is { } en
+            if (extracted.English is { } en
                 && string.Equals(en, extracted.Chinese, StringComparison.Ordinal))
             {
                 skippedHere++;
