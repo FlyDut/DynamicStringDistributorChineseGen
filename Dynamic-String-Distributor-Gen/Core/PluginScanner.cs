@@ -36,7 +36,7 @@ public static class PluginScanner
         foreach (var listing in loadOrder.ListedOrder)
         {
             if (!listing.Enabled) continue;
-            if (!listing.ExistsOnDisk) continue;
+            if (!listing.ModExists) continue;
 
             var name = listing.ModKey.FileName.String;
 

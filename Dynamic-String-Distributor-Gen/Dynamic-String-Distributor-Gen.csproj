@@ -5,10 +5,17 @@
     <ImplicitUsings>true</ImplicitUsings>
     <!-- Turned off for Mo2 compatibility -->
     <CETCompat>false</CETCompat>
+    <PlatformTarget>x64</PlatformTarget>
+    <RootNamespace>DynamicStringDistributorGen</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Mutagen.Bethesda.Skyrim" Version="0.54.4" />
     <PackageReference Include="Mutagen.Bethesda.Synthesis" Version="0.36.6" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- SynthesisMeta.json 是给 Synthesis GUI 读的元数据，不参与编译，但要跟着输出走 -->
+    <None Update="SynthesisMeta.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
