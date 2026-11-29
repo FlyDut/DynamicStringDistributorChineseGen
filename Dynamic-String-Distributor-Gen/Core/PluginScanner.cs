@@ -24,12 +24,7 @@ public static class PluginScanner
         ILoadOrderGetter<IModListingGetter<ISkyrimModGetter>> loadOrder,
         Settings settings)
     {
-        // OnlyPlugins 非空时，先把它转成大小写不敏感的集合。
-        HashSet<string>? only = null;
-        if (settings.OnlyPlugins.Count > 0)
-        {
-            only = new HashSet<string>(settings.OnlyPlugins, StringComparer.OrdinalIgnoreCase);
-        }
+        var only = ParsePluginList(settings.OnlyPlugins);
 
         foreach (var listing in loadOrder.ListedOrder)
         {
@@ -42,5 +37,29 @@ public static class PluginScanner
 
             yield return listing;
         }
+    }
+
+    /// <summary>
+    /// 把设置里的分号分隔字符串拆成插件名集合。
+    ///
+    /// <para>
+    /// 同时容忍英文分号 <c>;</c> 和中文分号 <c>；</c>——用户在中文输入法下很容易打出后者。
+    /// 空白项会被丢弃，所以末尾多打一个分号也没关系。
+    /// </para>
+    /// </summary>
+    /// <returns>留空时返回 null，表示「不限制」。</returns>
+    internal static HashSet<string>? ParsePluginList(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return null;
+
+        var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var part in text.Split(new[] { ';', '；' }, StringSplitOptions.RemoveEmptyEntries))
+        {
+            var name = part.Trim();
+            if (name.Length > 0) set.Add(name);
+        }
+
+        return set.Count > 0 ? set : null;
     }
 }

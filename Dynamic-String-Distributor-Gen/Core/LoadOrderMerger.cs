@@ -66,12 +66,10 @@ public sealed class LoadOrderMerger
     /// 处理一个插件：抽出条目并合进总表。
     /// </summary>
     /// <param name="mod">单个插件的 overlay。</param>
-    /// <param name="settings">用来决定是否跳过中英相同项。</param>
     /// <param name="stats">统计对象。</param>
     /// <param name="cancellationToken">取消令牌。</param>
     public void AddPlugin(
         ISkyrimModGetter mod,
-        Settings settings,
         Stats stats,
         CancellationToken cancellationToken = default)
     {

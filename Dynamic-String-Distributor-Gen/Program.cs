@@ -71,7 +71,7 @@ public static class Program
             }
 
             Console.WriteLine($"[DSD] 处理 {name} ...");
-            merger.AddPlugin(mod, settings, stats, state.Cancel);
+            merger.AddPlugin(mod, stats, state.Cancel);
         }
 
         merger.FillPluginStats(stats);
@@ -89,7 +89,7 @@ public static class Program
 
         if (merger.Count == 0)
         {
-            Console.WriteLine("[DSD] 没有可输出的条目。请检查加载列表，或关闭「跳过没有本地化的插件」再试。");
+            Console.WriteLine("[DSD] 没有可输出的条目。请检查加载列表里是否有本地化插件，或放宽「只处理这些插件」。");
             return;
         }
 

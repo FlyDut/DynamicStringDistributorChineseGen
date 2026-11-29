@@ -14,11 +14,12 @@ public class Settings
     [SynthesisSettingName("只处理这些插件")]
     [SynthesisTooltip(
         "留空 = 处理整个加载列表。\n" +
-        "填了就只处理列表里的插件（写完整文件名，如 Skyrim.esm）。")]
-    public List<string> OnlyPlugins { get; set; } = new();
+        "填了就只处理这里列出的插件，多个用分号 ; 隔开，写完整文件名。\n" +
+        "例：Skyrim.esm;Update.esm;MyMod.esp")]
+    public string OnlyPlugins { get; set; } = string.Empty;
 
     [SynthesisSettingName("JSON 是否开启缩进")]
-    public bool Indented { get; set; }
+    public bool Indented { get; set; } = true;
 
     [SynthesisSettingName("文本类型开关")]
     [SynthesisTooltip(
